@@ -1,0 +1,62 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coast Shift • Live changes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100d20;color:#fff;font:16px system-ui}
+header,main{width:min(96%,1500px);margin:auto}header{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+strong{font-size:22px;font-style:italic} b{color:#ffce55} a{color:#8cf4f6} main{display:grid;grid-template-columns: minmax(0, 1.8fr) minmax(300px,1fr);gap:18px}
+aside,article{background:#1e1a33;padding:18px;border-radius:14px;min-width:0}iframe{display:block;border:0;width:100%;aspect-ratio:1.6;background:#0e0c21;border-radius:12px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 monospace;color:#adf7e3;margin:0}h2{font-size:17px;margin:0 0 16px}small{color:#c6bfe5}p{color:#dbd7f7;font-size:14px}
+#edits{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+button{background:#100d20;color:#d9d6ef;border:1px solid #45356a;border-radius:9px;text-align:left;padding:12px;cursor:pointer}
+button[aria-pressed=true],button:hover{background:#282142;border-color:#8cf4f6}
+button b{display:block;margin-bottom:6px;font:600 15px monospace}
+@media(max-width:850px){main{grid-template-columns:100%}header small{display:block;font-size:14px}}
+</style>
+<header><strong>COAST <b>SHIFT</b> &nbsp; <small id="status">Source preview</small></strong><a href="../index.html" target="_blank" rel="noopener">Open game ↗</a></header>
+<main>
+<div><iframe title="Game preview" id="preview" src="../index.html"></iframe>
+<p id="note">Select a file to see the relevant lines. Click the game to use the keyboard.</p>
+<article><h2>Project files</h2><div id="edits"></div></article></div>
+<aside><h2 id="file"></h2><pre id="snippet"></pre></aside></main>
+<script>
+let revision = 0, active;
+const byId = id => document.getElementById(id);
+function select(file) {
+  active = file.name;
+  byId('file').textContent = active;
+  byId('snippet').textContent = file.code;
+  for (const button of byId('edits').children) {
+    button.setAttribute('aria-pressed', String(button.dataset.name === active));
+  }
+}
+function changed(state) {
+  if (!state.files || state.revision <= revision) return;
+  const status = byId('status');
+  status.textContent = state.watching ? '● Live changes' : 'Source preview';
+  if (state.latest) {
+    status.textContent += '  /  ' + state.latest;
+    byId('preview').src = '../index.html?preview=' + state.revision;
+  }
+  revision = state.revision;
+  byId('edits').replaceChildren(...state.files.map(file => {
+    const button = document.createElement('button');
+    const name = document.createElement('b');
+    name.textContent = button.dataset.name = file.name;
+    button.append(name, file.description);
+    button.onclick = () => select(file);
+    return button;
+  }));
+  select(state.files.find(f => f.name === (state.latest || active)) || state.files[0]);
+  if (!state.watching) clearInterval(timer);
+}
+function refresh() {
+  const script = document.createElement('script');
+  script.src = 'changes.js?t=' + Date.now();
+  script.onload = script.onerror = () => script.remove();
+  document.body.appendChild(script);
+}
+const timer = setInterval(refresh, 1500);
+refresh();
+</script>
