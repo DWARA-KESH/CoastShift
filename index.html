@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#130e2a">
+  <title>Coast Shift • Arcade Racer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game" aria-label="Coast Shift, an arcade driving game" data-mode="ready">
+    <canvas id="road" aria-label="Three lanes on a coastal highway. You drive the red car."></canvas>
+    <canvas id="vehicles" aria-hidden="true" hidden></canvas>
+    <header>
+      <div class="scores">
+        <div class="counter">
+          <span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 18V3m0 0h14v10H3"/><path fill="currentColor" stroke="none" d="M3 3h5v5H3zm9 0h5v5h-5zM8 8h4v5H8z"/></svg>Score</span>
+          <strong id="score">00000</strong><b id="award" hidden></b>
+        </div>
+        <div class="counter best">
+          <span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h10v4c0 10-10 10-10 0Zm0 2H1q0 6 5 6m9-6h4q0 6-5 6m-4 3v4m-4 1h8"/></svg>Best</span>
+          <strong id="best">00000</strong>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="sound" aria-label="Turn sound on" aria-pressed="false" title="Sound">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/>
+          <path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
+        </button>
+        <button id="pause" hidden aria-label="Pause game" title="Pause (P)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12m8-12v12" stroke-width="4"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section id="intro">
+      <h1 aria-label="Coast Shift">
+        <!-- Hand-lettered racing wordmark. The two words share a cut corner. -->
+        <svg viewBox="0 0 760 114" aria-hidden="true">
+          <defs>
+            <linearGradient id="white" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".57" stop-color="#fffaf2"/><stop offset="1" stop-color="#ffc6d9"/></linearGradient>
+            <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff8aa"/><stop offset=".48" stop-color="#ffe35b"/><stop offset="1" stop-color="#ff982f"/></linearGradient>
+            <path id="s" d="M16 0H65V18H23V30H52L65 42V64L49 80H0V61H43V49H13L0 37V15Z"/>
+            <g id="coast" fill-rule="evenodd">
+              <path d="M16 0H64V19H23V61H64V80H16L0 64V16Z"/>
+              <path d="M86 0H123L139 16V64L123 80H86L70 64V16ZM93 19V61H116V19Z"/>
+              <path d="M146 80V16L162 0H198L214 16V80H191V55H169V80ZM169 18V37H191V18Z"/>
+              <use href="#s" x="221"/><path d="M292 0H357V19H336V80H313V19H292Z"/>
+            </g>
+            <g id="shift">
+              <use href="#s" x="372"/>
+              <path d="M444 0H467V30H490V0H513V80H490V50H467V80H444ZM521 0H544V80H521ZM552 0H614V19H575V33H610V52H575V80H552ZM620 0H685V19H664V80H641V19H620Z"/>
+            </g>
+            <g id="both"><use href="#coast"/><use href="#shift"/></g>
+          </defs>
+          <g transform="translate(51 10) skewX(-15)" stroke-linejoin="round">
+            <use href="#both" y="12" fill="#190f30" stroke="#190f30" stroke-width="14"/>
+            <use href="#both" y="8" fill="#ff4175" stroke="#ff4175" stroke-width="9"/>
+            <use href="#both" y="1" fill="#1b1130" stroke="#1b1130" stroke-width="11"/>
+            <use href="#coast" fill="url(#white)"/><use href="#shift" fill="url(#gold)"/>
+          </g>
+        </svg>
+      </h1>
+      <p>Dodge traffic <i></i> Beat your best</p>
+    </section>
+    <section id="result" hidden aria-live="polite">
+      <h2 id="status"></h2>
+      <p id="summary"></p>
+    </section>
+    <button id="start">
+      <span>Start race</span>
+      <svg viewBox="0 0 24 20" aria-hidden="true"><path d="m3 3 7 7-7 7m10-14 7 7-7 7" stroke-width="4"/></svg>
+    </button>
+    <footer id="guide">
+      <span><kbd>←</kbd><kbd>→</kbd>Steer</span>
+      <span><kbd>Shift</kbd>Nitro</span>
+      <span><kbd>Space</kbd><span id="spaceAction">Start</span></span>
+    </footer>
+    <section id="instruments" aria-label="Speed and nitro" hidden>
+      <div class="speed"><strong id="speed">110</strong> km/h</div>
+      <button id="nitro" aria-label="Hold for nitro" title="Hold Shift for nitro">
+        <svg viewBox="0 0 20 24" aria-hidden="true"><path d="M11 1 2 14h7l-1 9 10-14h-7z" fill="currentColor"/></svg>
+        <span id="nitroLabel">Nitro</span>
+        <span class="meter" aria-hidden="true"><span id="charge"></span></span>
+      </button>
+    </section>
+    <div id="touch" hidden>
+      <button data-step="-1" aria-label="Steer left">←</button>
+      <button data-step="1" aria-label="Steer right">→</button>
+    </div>
+  </main>
+  <script src="race.js"></script>
+  <script src="vehicles.js"></script>
+  <script src="art.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
