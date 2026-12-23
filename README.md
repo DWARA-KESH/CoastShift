@@ -37,13 +37,3 @@ Try changing `boostSeconds` from 3 to 5 in `race.js`. Save and hold Shift during
 ## Rendering
 
 The game starts immediately with a local Canvas renderer that projects the car models into perspective. It also tries to load Three.js 0.160.1 from cdnjs for WebGL car rendering. If the connection, module or WebGL is unavailable, the local renderer keeps running with the same geometry and game rules. The road and scenery use Canvas in both modes. Reduced motion settings disable the camera sway, nitro zoom and speed lines.
-
-## Check the rules
-
-On this Mac, run the following from the project folder to test the simulation without a browser.
-
-```sh
-/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc race.js tests/race.test.js
-```
-
-The tests cover steering, restart-independent race state, boost timing, scoring, collisions, frame rates and a two-minute drive through seeded traffic at full speed. For a manual check, start without steering, restart, move left and hold Shift. The first pass should earn 20 points. Pause while boosting, then resume. Nitro should stay off until you press again.
